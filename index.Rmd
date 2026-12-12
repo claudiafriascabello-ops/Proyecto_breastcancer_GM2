@@ -458,11 +458,11 @@ datos_seleccionados <- datos_seleccionados %>%
 ```{r echo=FALSE, fig.cap="Figura 1.Representación de la edad diagnóstico según el subtipo molecular del cáncer"}
 ggplot(
   datos_seleccionados,
-  aes(x = grupo, y = edad, fill = grupo)
+  aes(x = grupo, y = edad, colour = grupo)
 ) +
   geom_boxplot(alpha = 0.6, na.rm = TRUE) +
-  geom_jitter(width = 0.15, alpha = 0.25, size = 1.5, na.rm = TRUE) +
-  scale_fill_manual(
+  geom_jitter(width = 0.15, alpha = 0.3, size = 1.5, na.rm = TRUE) +
+  scale_colour_manual(
     values = c(
       "Basal-like + HER2-enriched" = "plum",
       "Luminal A + Luminal B" = "skyblue"
@@ -482,11 +482,11 @@ ggplot(
 ```{r fig.cap="Figura 2.Representación Boxplot de tamaño tumoral según el subtipo molecular del cáncer"}
 ggplot(
   datos_seleccionados,
-  aes(x = grupo, y = tamaño_tumoral, fill = grupo)
+  aes(x = grupo, y = tamaño_tumoral, colour = grupo)
 ) +
-  geom_boxplot(alpha = 0.6, na.rm = TRUE) +
-  geom_jitter(width = 0.15, alpha = 0.20, size = 1.5, na.rm = TRUE) +
-  scale_fill_manual(
+  geom_boxplot(na.rm = TRUE) +
+  geom_jitter(width = 0.15, alpha = 0.25, size = 1.5, na.rm = TRUE) +
+  scale_colour_manual(
     values = c(
       "Basal-like + HER2-enriched" = "plum",
       "Luminal A + Luminal B" = "skyblue"
@@ -765,7 +765,7 @@ Representar gráficamente las diferencias de expresión de los genes **BRCA1**, 
 
 
 
-```{r boxplots-expresion-genes, fig.cap="Figura 4.Gráficos de diferencia de expresión en cada subtipo molecular de los genes seleccionados."}
+```{r boxplots-expresion-genes, echo=FALSE, fig.align='center', fig.width=10, fig.height=9, out.width='85%', fig.cap="Figura 4.Gráficos de diferencia de expresión en cada subtipo molecular de los genes seleccionados."}
 # Expresión de ERBB2
 # Crear una ventana con cuatro gráficos
 par(mfrow = c(2, 2))
@@ -1178,33 +1178,39 @@ knitr::kable(addmargins(tabla_estadio), caption = "Tabla 12. Estado vital según
 ```{r boxplots_supervivencia, fig.show="hold", out.width="50%", fig.height=6, warning=FALSE, message=FALSE, echo=FALSE, fig.cap= "Figura 7. Representación de la supervivencia en los pacientes según subtipo molecular, Basal/HER2 o Luminal, el estadio del tumor y el uso de quimioterapia."}
 library(ggplot2)
 
-ggplot(datos_p4, aes(x = Subtipo, y = overall_survival_months, fill = Subtipo))+
+datos_grupo <- datos_p4[!is.na(datos_p4$grupo_subtipo), ]
+datos_estadio <- datos_p4[!is.na(datos_p4$estadio_cat), ]
+datos_quimio <- datos_p4[!is.na(datos_p4$chemotherapy), ]
+
+ggplot(datos_p4, aes(x = Subtipo, y = overall_survival_months, colour = Subtipo)) +
   geom_boxplot(alpha = 0.7, outlier.shape = NA) +
   geom_jitter(width = 0.2, alpha = 0.3, size = 1) +
+  scale_colour_manual(values = c("darkorchid4", "darkorchid2", "deeppink3", 
+                                 "coral2", "cadetblue3", "darkcyan")) +
   labs(title = "Por subtipo molecular", x = "Subtipo PAM50", y = "Meses") +
   theme_minimal() +
   theme(legend.position = "none")
 
-ggplot(filter(datos_p4, !is.na(grupo_subtipo)),
-       aes(x = grupo_subtipo, y = overall_survival_months, fill = grupo_subtipo)) +
+ggplot(datos_grupo, aes(x = grupo_subtipo, y = overall_survival_months, colour = grupo_subtipo)) +
   geom_boxplot(alpha = 0.7, outlier.shape = NA) +
   geom_jitter(width = 0.2, alpha = 0.3, size = 1) +
+  scale_colour_manual(values = c("coral2", "darkorchid4")) +
   labs(title = "Basal/HER2 vs Luminal", x = "Grupo", y = "Meses") +
   theme_minimal() +
   theme(legend.position = "none")
 
-ggplot(filter(datos_p4, !is.na(estadio_cat)),
-       aes(x = estadio_cat, y = overall_survival_months, fill = estadio_cat)) +
+ggplot(datos_estadio, aes(x = estadio_cat, y = overall_survival_months, colour = estadio_cat)) +
   geom_boxplot(alpha = 0.7, outlier.shape = NA) +
   geom_jitter(width = 0.2, alpha = 0.3, size = 1) +
+  scale_colour_manual(values = c("coral2", "darkorchid4")) +
   labs(title = "Según estadio tumoral", x = "Estadio", y = "Meses") +
   theme_minimal() +
   theme(legend.position = "none")
 
-ggplot(filter(datos_p4, !is.na(chemotherapy)),
-       aes(x = factor(chemotherapy), y = overall_survival_months, fill = factor(chemotherapy))) +
+ggplot(datos_quimio, aes(x = factor(chemotherapy), y = overall_survival_months, colour = factor(chemotherapy))) +
   geom_boxplot(alpha = 0.7, outlier.shape = NA) +
   geom_jitter(width = 0.2, alpha = 0.3, size = 1) +
+  scale_colour_manual(values = c("darkorchid4", "darkcyan")) +
   labs(title = "Según quimioterapia", x = "Quimioterapia", y = "Meses") +
   theme_minimal() +
   theme(legend.position = "none")
