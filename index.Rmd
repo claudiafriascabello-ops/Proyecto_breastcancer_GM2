@@ -765,7 +765,7 @@ Representar gráficamente las diferencias de expresión de los genes **BRCA1**, 
 
 
 
-```{r boxplots-expresion-genes, fig.cap="Figura 2.Gráficos de diferencia de expresión en cada subtipo molecular de los genes seleccionados."}
+```{r boxplots-expresion-genes, fig.cap="Figura 4.Gráficos de diferencia de expresión en cada subtipo molecular de los genes seleccionados."}
 # Expresión de ERBB2
 # Crear una ventana con cuatro gráficos
 par(mfrow = c(2, 2))
@@ -1008,7 +1008,7 @@ Resultados de Chi-cuadrado para ambos genes:
 
 #### TP53
 
-```{r echo=FALSE, fig.cap="Figura 3. Porcentaje de pacientes con mutación en el gen TP53. Se muestra una comparación entre subtipos moleculares."}
+```{r echo=FALSE, fig.cap="Figura 5. Porcentaje de pacientes con mutación en el gen TP53. Se muestra una comparación entre subtipos moleculares."}
 
 library(ggplot2)
 library(dplyr)
@@ -1034,7 +1034,7 @@ ggplot(grafico_tp53, aes(x = Subtipo, y = Porcentaje)) +
 
 #### PIK3CA
 
-```{r echo=FALSE, fig.cap="Figura 4. Porcentaje de pacientes con mutación en el gen PIK3CA. Se muestra una comparación entre subtipos moleculares."}
+```{r echo=FALSE, fig.cap="Figura 6. Porcentaje de pacientes con mutación en el gen PIK3CA. Se muestra una comparación entre subtipos moleculares."}
 
 library(ggplot2)
 library(dplyr)
@@ -1083,7 +1083,7 @@ library(knitr)
 Variables_H4 <- data.frame(
   Variable = c("Subtipo", "tumor_size", "tumor_stage", "chemotherapy", 
                "hormone_therapy", "overall_survival_months", 
-               "overall_survival", "tp53_mut"),
+               "overall_survival", "tp53_estado"),
   
   Tipo = c("Cualitativa nominal", "Cuantitativa continua", "Cualitativa ordinal", 
            "Cualitativa binaria", "Cualitativa binaria", 
@@ -1120,12 +1120,10 @@ datos_p4 <- Datos |>
                     ifelse(Subtipo %in% c("LumA", "LumB"), "Luminal", NA)),
     tamano_cat = ifelse(tumor_size > 20, "Grande (>20mm)", "Pequeño (<=20mm)"),
     estadio_cat = ifelse(tumor_stage %in% c(3, 4), "Avanzado (III-IV)", "Temprano (I-II)"),
-    chemotherapy = ifelse(chemotherapy == 0, "No", "Si"),
-    estadio_cat = ifelse(tumor_stage %in% c(3, 4), "Avanzado (III-IV)", "Temprano (I-II)"),
     chemotherapy = ifelse(chemotherapy %in% c(0, "0", "No", "no"), "No", "Si"))
 ```
 
-```{r t.test y chisq.test, echo=FALSE}
+```{r t.test y chisq.test, echo=TRUE}
 
 t_subtipo <- t.test(overall_survival_months ~ grupo_subtipo, data = datos_p4)
 t_tamano <- t.test(overall_survival_months ~ tamano_cat, data = datos_p4)
@@ -1156,9 +1154,9 @@ chi_hormona <- chisq.test(tabla_hormona)
 
 ### Análisis bivariante de supervivencia y mortalidad
 
-Para contrastar la hipótesis, se evaluó en primer lugar la diferencia en los meses de supervivencia global (*overall survival*) mediante pruebas t de Welch, complementadas con pruebas $\chi^2$ de Pearson sobre el estado vital (viva/fallecida), usando un nivel de significación de **0,05**:
+Para contrastar la hipótesis, se evaluó en primer lugar la diferencia en los meses de supervivencia global (*overall survival months*) mediante pruebas t de Welch, complementadas con pruebas $\chi^2$ de Pearson sobre el estado vital (*overall survival*), usando un nivel de significación de **0,05**:
 
-- **Subtipo molecular:** Las pacientes del grupo Basal/HER2 presentan una supervivencia media significativamente menor que las Luminales (`r round(t_subtipo$estimate[1], 2)` frente a `r round(t_subtipo$estimate[2], 2)` meses; $t =$ `r round(t_subtipo$statistic, 2)`, $p =$ `r format.pval(t_subtipo$p.value, digits = 3)`).
+- **Subtipo molecular:** Las pacientes del grupo Basal/HER2 presentan una supervivencia media significativamente **menor** que las Luminales (`r round(t_subtipo$estimate[1], 2)` frente a `r round(t_subtipo$estimate[2], 2)` meses; $t =$ `r round(t_subtipo$statistic, 2)`, $p =$ `r format.pval(t_subtipo$p.value, digits = 3)`).
   Como el p-valor es `r ifelse(t_subtipo$p.value < 0.05, "menor", "mayor")` que 0,05, `r ifelse(t_subtipo$p.value < 0.05, "se rechaza", "no se rechaza")` $H_0$.
   Asimismo, existe una mayor proporción de fallecimientos en Basal/HER2 (`r round(prop.table(tabla_subtipo, 1)["Basal/HER2", "Fallecida"]*100, 1)` % frente a `r round(prop.table(tabla_subtipo, 1)["Luminal", "Fallecida"]*100, 1)` %; $\chi^2 =$ `r round(chi_subtipo$statistic, 2)`, $p =$ `r format.pval(chi_subtipo$p.value, digits = 3)`).
   Al desglosar todos los subtipos PAM50 ($\chi^2 =$ `r round(chi_todos$statistic, 2)`, $p =$ `r format.pval(chi_todos$p.value, digits = 3)`), el subtipo HER2-enriched muestra la mayor mortalidad (`r round(prop.table(tabla_todos, 1)["Her2", "Fallecida"]*100, 1)` %).
@@ -1177,7 +1175,7 @@ knitr::kable(addmargins(tabla_estadio), caption = "Tabla 12. Estado vital según
 
 ### Representación gráfica
 
-```{r boxplots_supervivencia, fig.show="hold", out.width="50%", fig.height=6, warning=FALSE, message=FALSE, echo=FALSE, fig.cap= "Figura 5. Representación de la supervivencia en los pacientes según subtipo molecular, Basal/HER2 o Luminal, el estadio del tumor y el uso de quimioterapia."}
+```{r boxplots_supervivencia, fig.show="hold", out.width="50%", fig.height=6, warning=FALSE, message=FALSE, echo=FALSE, fig.cap= "Figura 7. Representación de la supervivencia en los pacientes según subtipo molecular, Basal/HER2 o Luminal, el estadio del tumor y el uso de quimioterapia."}
 library(ggplot2)
 
 ggplot(datos_p4, aes(x = Subtipo, y = overall_survival_months, fill = Subtipo))+
@@ -1216,9 +1214,9 @@ ggplot(filter(datos_p4, !is.na(chemotherapy)),
 
 ### Modelo multivariante (Regresión logística)
 
-Para aislar el efecto independiente de cada variable sobre la probabilidad de supervivencia, se ajustó un modelo lineal generalizado binomial (**glm**):
+Para aislar el efecto independiente de cada variable sobre la probabilidad de supervivencia, se ajustó un modelo lineal generalizado binomial (`glm`):
 
-```{r modelo_logistico_h4, echo=FALSE}
+```{r modelo_logistico_h4, echo=TRUE}
 datos_modelo <- datos_p4 %>%
   filter(!is.na(grupo_subtipo),
          !is.na(tumor_size),
