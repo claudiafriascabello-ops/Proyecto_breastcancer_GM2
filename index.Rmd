@@ -1107,7 +1107,7 @@ kable(Variables_H4,
 
 ```
 
-```{r preparacion de variables especificas para mi parte, echo=FALSE, include=FALSE}
+```{r preparacion de variables especificas para mi parte, echo=TRUE, include=FALSE}
 
 
 datos_p4 <- Datos |> 
